@@ -14,6 +14,7 @@ const io = new Server(httpServer, {
   cors: {
     origin: '*',
   },
+  maxHttpBufferSize: 50 * 1024 * 1024, // 50MB
 });
 
 // In-memory store of tools
@@ -23,6 +24,11 @@ let nextId = 1;
 
 // Serve static student and admin pages
 app.use('/static', express.static(path.join(__dirname, 'public')));
+
+// Root redirect
+app.get('/', (req, res) => {
+  res.redirect('/student');
+});
 
 // Student portal: returns HTML directly
 app.get('/student', (req, res) => {
@@ -48,6 +54,7 @@ io.on('connection', (socket) => {
 
   // Admin commands
   socket.on('admin:createTool', (payload) => {
+    console.log('Received admin:createTool payload size:', JSON.stringify(payload).length);
     // Expect Base44 fields
     const newTool = {
       id: nextId++,
@@ -59,6 +66,7 @@ io.on('connection', (socket) => {
       schedule: payload.schedule || null,
       submissionLinkText44: payload.submissionLinkText44 || null,
       submissionUrl44: payload.submissionUrl44 || null,
+      image44: payload.image44 || null,
     };
     tools.push(newTool);
     broadcastActiveTools();

@@ -41,8 +41,8 @@
     class="announcement glass z-50 fixed top-0 left-0 right-0 h-12 flex items-center overflow-hidden border-b border-white/10">
     <div
       class="announcement-inner whitespace-nowrap text-yellow-300 font-semibold tracking-wide animate-[scrollX_20s_linear_infinite]">
-      Soon, very soon, the veil will lift. &nbsp;&nbsp;&nbsp;&nbsp; Soon, very soon, the veil will lift.
-      &nbsp;&nbsp;&nbsp;&nbsp; Soon, very soon, the veil will lift.
+      👀 Something is rising. Stay close. &nbsp;&nbsp;&nbsp;&nbsp; 👀 Something is rising. Stay close.
+      &nbsp;&nbsp;&nbsp;&nbsp; 👀 Something is rising. Stay close.
     </div>
   </div>
   <style>
@@ -154,6 +154,58 @@
         </fieldset>
       </form>
 
+      <form id="imageToolForm" class="space-y-6 mt-8">
+        <fieldset class="border border-white/10 rounded-xl p-6 bg-white/5">
+          <legend class="px-3 py-1 text-sm text-gray-300 border border-white/10 rounded bg-white/5">Add Image Detail
+          </legend>
+          <div class="space-y-5">
+
+            <!-- Drag & Drop Image -->
+            <div id="dropZone"
+              class="border-2 border-dashed border-white/20 rounded-xl p-8 text-center transition-colors hover:border-primary/50 hover:bg-white/5 cursor-pointer relative">
+              <input type="file" id="imageInput" accept="image/*"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              <div id="dropText" class="text-gray-400 pointer-events-none">
+                <svg class="w-12 h-12 mx-auto mb-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                  </path>
+                </svg>
+                <span class="block text-lg font-medium text-gray-300">Drag your image here</span>
+                <span class="block text-sm text-gray-500 mt-1">or click to browse</span>
+              </div>
+              <div id="previewArea" class="hidden mt-4 pointer-events-none">
+                <img id="imagePreview" class="max-h-48 mx-auto rounded-lg shadow-lg border border-white/10" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Title</label>
+              <input id="imgTitle" type="text"
+                class="w-full rounded-lg glass-input px-4 py-2 focus:ring-2 focus:ring-primary/50 transition-all"
+                required />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Description (Optional)</label>
+              <textarea id="imgDesc"
+                class="w-full rounded-lg glass-input px-4 py-2 focus:ring-2 focus:ring-primary/50 transition-all"
+                rows="3"></textarea>
+            </div>
+
+            <div class="flex items-center gap-3 p-3 bg-white/5 rounded-lg border border-white/10">
+              <input id="imgActive" type="checkbox"
+                class="w-5 h-5 rounded border-gray-500 text-primary focus:ring-primary bg-transparent" checked />
+              <label for="imgActive" class="text-sm text-gray-300">Active</label>
+            </div>
+
+            <button type="submit"
+              class="w-full bg-gradient-to-r from-accent to-purple-500 text-white font-bold px-6 py-3 rounded-xl hover:shadow-[0_0_20px_rgba(244,114,182,0.5)] transition-all duration-300 transform hover:scale-[1.02]">Add
+              Image Tool</button>
+          </div>
+        </fieldset>
+      </form>
+
       <hr class="my-8 border-white/10" />
 
       <div>
@@ -201,11 +253,13 @@
         const submissionUrl = t.submissionUrl44 ? decodeString(t.submissionUrl44) : null;
         const feedbackLinkText = t.feedbackLinkText44 ? decodeString(t.feedbackLinkText44) : null;
         const feedbackUrl = t.feedbackUrl44 ? decodeString(t.feedbackUrl44) : null;
+        const image = t.image44 ? decodeString(t.image44) : null;
 
         const item = document.createElement('div');
         item.className = 'p-4 border border-white/10 rounded-xl bg-white/5 flex items-center justify-between overflow-hidden hover:bg-white/10 transition-colors';
         item.innerHTML = `
-          <div class="space-y-2 break-words max-w-[70%]">
+          ${image ? `<div class="w-20 h-20 mr-4 rounded-lg overflow-hidden shrink-0 border border-white/10"><img src="${image}" class="w-full h-full object-cover"></div>` : ''}
+          <div class="space-y-2 break-words max-w-[60%]">
             <div class="font-bold text-white text-lg">${title}</div>
             <div class="text-sm text-gray-400">${desc}</div>
             <div class="flex flex-wrap gap-2 text-xs">
@@ -289,6 +343,79 @@
       if (feedbackUrl) payload.feedbackUrl44 = encodeString(feedbackUrl);
       socket.emit('admin:createTool', payload);
       e.target.reset();
+    });
+
+    // Image Tool Logic
+    const dropZone = document.getElementById('dropZone');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const dropText = document.getElementById('dropText');
+    const previewArea = document.getElementById('previewArea');
+    let currentImageData = null;
+
+    imageInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-primary');
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-primary');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-primary');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+      if (files.length > 0) {
+        const file = files[0];
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            currentImageData = e.target.result;
+            imagePreview.src = currentImageData;
+            dropText.classList.add('hidden');
+            previewArea.classList.remove('hidden');
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    }
+
+    document.getElementById('imageToolForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentImageData) {
+        alert('Please select an image.');
+        return;
+      }
+
+      const title = document.getElementById('imgTitle').value.trim();
+      const desc = document.getElementById('imgDesc').value.trim();
+      const active = document.getElementById('imgActive').checked;
+
+      const payload = {
+        title44: encodeString(title),
+        desc44: encodeString(desc),
+        image44: encodeString(currentImageData),
+        linkText44: encodeString('Image Post'), // Dummy
+        url44: encodeString('#'), // Dummy
+        active44: encodeBool(active),
+      };
+
+      socket.emit('admin:createTool', payload);
+
+      // Reset form
+      e.target.reset();
+      currentImageData = null;
+      dropText.classList.remove('hidden');
+      previewArea.classList.add('hidden');
     });
   </script>
 </body>

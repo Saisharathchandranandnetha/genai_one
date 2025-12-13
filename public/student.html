@@ -41,8 +41,8 @@
     class="announcement glass z-50 fixed top-0 left-0 right-0 h-12 flex items-center overflow-hidden border-b border-white/10">
     <div
       class="announcement-inner whitespace-nowrap text-yellow-300 font-semibold tracking-wide animate-[scrollX_20s_linear_infinite]">
-      Soon, very soon, the veil will lift. &nbsp;&nbsp;&nbsp;&nbsp; Soon, very soon, the veil will lift.
-      &nbsp;&nbsp;&nbsp;&nbsp; Soon, very soon, the veil will lift.
+      👀 Something is rising. Stay close. &nbsp;&nbsp;&nbsp;&nbsp; 👀 Something is rising. Stay close.
+      &nbsp;&nbsp;&nbsp;&nbsp; 👀 Something is rising. Stay close.
     </div>
   </div>
   <style>
@@ -69,9 +69,15 @@
     </div>
   </header>
 
-  <main class="w-full max-w-5xl px-4 md:px-0 relative z-10 pb-20">
-    <div id="tools" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  <main class="w-full max-w-5xl px-4 md:px-0 relative z-10 pb-20 flex flex-col items-center">
+    <div id="featured" class="w-full max-w-4xl mb-12 empty:hidden space-y-8"></div>
+    <div id="tools" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full"></div>
   </main>
+
+  <div class="fixed bottom-4 right-4 z-50 pointer-events-none">
+    <span
+      class="text-white/30 font-medium text-xs tracking-widest hover:text-white/80 transition-colors pointer-events-auto cursor-default">V_Mach</span>
+  </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
@@ -96,7 +102,10 @@
       lastToolsJson = currentToolsJson;
 
       const container = document.getElementById('tools');
+      const featuredContainer = document.getElementById('featured');
       container.innerHTML = '';
+      featuredContainer.innerHTML = '';
+
       tools.forEach((t, index) => {
         const title = decodeString(t.title44);
         const desc = decodeString(t.desc44);
@@ -106,25 +115,42 @@
         const submissionUrl = t.submissionUrl44 ? decodeString(t.submissionUrl44) : null;
         const feedbackLinkText = t.feedbackLinkText44 ? decodeString(t.feedbackLinkText44) : null;
         const feedbackUrl = t.feedbackUrl44 ? decodeString(t.feedbackUrl44) : null;
+        const image = t.image44 ? decodeString(t.image44) : null;
 
-        const card = document.createElement('div');
-        // Only animate on first load or if the list actually changed significantly
-        // For now, we keep the animation but since we don't re-render constantly, it won't blink.
-        card.className = 'glass-card rounded-2xl p-8 hover:scale-[1.02] transition-all duration-300 animate-fade-in-up group';
-        card.style.animationDelay = `${index * 0.1}s`;
-
-        card.innerHTML = `
-          <div class="flex flex-col h-full">
-            <h3 class="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors">${title}</h3>
-            <p class="text-gray-400 mb-6 flex-grow leading-relaxed">${desc}</p>
-            <div class="flex flex-wrap gap-3 mt-auto">
-              <a href="${url}" target="_blank" rel="noopener" class="flex-1 text-center bg-primary/10 hover:bg-primary/30 text-primary border border-primary/30 font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(129,140,248,0.2)]">${linkText}</a>
-              ${submissionLinkText && submissionUrl ? `<a href="${submissionUrl}" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500/10 hover:bg-green-500/30 text-green-400 border border-green-500/30 font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(74,222,128,0.2)]">${submissionLinkText}</a>` : ''}
-              ${feedbackLinkText && feedbackUrl ? `<a href="${feedbackUrl}" target="_blank" rel="noopener" class="flex-1 text-center bg-cyan-500/10 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/30 font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)]">${feedbackLinkText}</a>` : ''}
+        if (image) {
+          // Render as Featured Image
+          const card = document.createElement('div');
+          card.className = 'glass-card rounded-2xl overflow-hidden animate-fade-in-up border border-white/10 shadow-2xl';
+          card.style.animationDelay = `${index * 0.1}s`;
+          card.innerHTML = `
+            <div class="flex flex-col items-center text-center pb-8 p-4">
+              <img src="${image}" class="w-full h-auto max-h-[800px] object-contain rounded-xl mb-6 shadow-lg border border-white/5">
+              <div class="px-8 max-w-4xl">
+                 <h3 class="text-3xl md:text-5xl font-extrabold text-white mb-4 tracking-tight drop-shadow-lg">${title}</h3>
+                 ${desc ? `<p class="text-gray-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">${desc}</p>` : ''}
+              </div>
             </div>
-          </div>
-        `;
-        container.appendChild(card);
+          `;
+          featuredContainer.appendChild(card);
+        } else {
+          // Render as Standard Tool
+          const card = document.createElement('div');
+          card.className = 'glass-card rounded-2xl p-8 hover:scale-[1.02] transition-all duration-300 animate-fade-in-up group';
+          card.style.animationDelay = `${index * 0.1}s`;
+
+          card.innerHTML = `
+            <div class="flex flex-col h-full">
+              <h3 class="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors">${title}</h3>
+              <p class="text-gray-400 mb-6 flex-grow leading-relaxed">${desc}</p>
+              <div class="flex flex-wrap gap-3 mt-auto">
+                <a href="${url}" target="_blank" rel="noopener" class="flex-1 text-center bg-primary/10 hover:bg-primary/30 text-primary border border-primary/30 font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(129,140,248,0.2)]">${linkText}</a>
+                ${submissionLinkText && submissionUrl ? `<a href="${submissionUrl}" target="_blank" rel="noopener" class="flex-1 text-center bg-green-500/10 hover:bg-green-500/30 text-green-400 border border-green-500/30 font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(74,222,128,0.2)]">${submissionLinkText}</a>` : ''}
+                ${feedbackLinkText && feedbackUrl ? `<a href="${feedbackUrl}" target="_blank" rel="noopener" class="flex-1 text-center bg-cyan-500/10 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/30 font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)]">${feedbackLinkText}</a>` : ''}
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        }
       });
     }
 
